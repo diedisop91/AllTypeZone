@@ -175,30 +175,47 @@ footer {
 
 <script>
 const SUPABASE_URL =
-    "https://mvkwlupdpwhqeqgnlcgi.supabase.co";
+"https://mvkwlupdpwhqeqgnlcgi.supabase.co";
 
 const SUPABASE_KEY =
-    "sb_publishable_44paDR3toWpP1B2TTyfbHA_uHwdaj40";
+"sb_publishable_44paDR3toWpP1B2TTyfbHA_uHwdaj40";
 
 const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-const statusBox = document.getElementById("status");
+const statusMessage = document.getElementById("statusMessage");
 const dashboard = document.getElementById("dashboard");
 const loginBtn = document.getElementById("loginBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 
-async function signOut() {
-    await client.auth.signOut();
-    window.location.href = "/";
+async function checkAdmin() {
+    const { data, error } = await client.auth.getSession();
+
+    if (error) {
+        statusMessage.textContent = "Error: " + error.message;
+        return;
+    }
+
+    if (!data.session) {
+        statusMessage.textContent = "Welcome to AllTypeZone Admin!";
+        loginBtn.style.display = "inline-block";
+        return;
+    }
+
+    logoutBtn.style.display = "inline-block";
+
+    const user = data.session.user;
+
+    if (user.app_metadata?.role !== "admin") {
+        statusMessage.textContent = "Access denied: Not an administrator.";
+        return;
+    }
+
+    document.getElementById("status").style.display = "none";
+    dashboard.style.display = "block";
 }
-
-logoutBtn.addEventListener("click", signOut);
-
-document.getElementById("dashboardLogoutBtn")
-    .addEventListener("click", signOut);
 
 loginBtn.addEventListener("click", async () => {
     const { error } = await client.auth.signInWithOAuth({
@@ -209,32 +226,25 @@ loginBtn.addEventListener("click", async () => {
     });
 
     if (error) {
-        statusBox.textContent = error.message;
+        statusMessage.textContent = error.message;
     }
 });
 
-async function checkAdmin() {
-    const { data, error } = await client.auth.getSession();
+async function signOut() {
+    const { error } = await client.auth.signOut();
 
-    if (error || !data.session) {
-        statusBox.innerHTML = "You are not signed in.";
-        loginBtn.style.display = "inline-block";
+    if (error) {
+        statusMessage.textContent = error.message;
         return;
     }
 
-    logoutBtn.style.display = "inline-block";
-
-    const user = data.session.user;
-
-    if (user.app_metadata?.role !== "admin") {
-        statusBox.innerHTML =
-            "Access denied! You are not an administrator.";
-        return;
-    }
-
-    statusBox.style.display = "none";
-    dashboard.style.display = "block";
+    window.location.reload();
 }
+
+logoutBtn.addEventListener("click", signOut);
+
+document.getElementById("dashboardLogoutBtn")
+    .addEventListener("click", signOut);
 
 checkAdmin();
 </script>
