@@ -54,6 +54,20 @@ button:hover {
     margin-top: 8px;
 }
 
+#status {
+    text-align: center;
+    margin-top: 100px;
+    color: #c084fc;
+}
+
+#status button {
+    margin-top: 20px;
+}
+
+#dashboard {
+    display: none;
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -81,16 +95,6 @@ button:hover {
     margin-top: 20px;
 }
 
-#status {
-    text-align: center;
-    margin-top: 100px;
-    color: #c084fc;
-}
-
-#dashboard {
-    display: none;
-}
-
 footer {
     margin-top: 60px;
     color: #777;
@@ -101,7 +105,17 @@ footer {
 
 <body>
 
-<div id="status">Checking your admin access...</div>
+<div id="status">
+    Checking your admin access...
+    <br>
+    <button id="loginBtn" style="display:none;">
+        Sign In with Google
+    </button>
+    <br>
+    <button id="logoutBtn" style="display:none;">
+        Sign Out
+    </button>
+</div>
 
 <div id="dashboard">
 
@@ -111,7 +125,7 @@ footer {
         <p class="subtitle">Website Management Dashboard</p>
     </div>
 
-    <button id="logoutBtn">Logout</button>
+    <button id="dashboardLogoutBtn">Sign Out</button>
 </header>
 
 <h2>Welcome to your dashboard! 👑</h2>
@@ -122,7 +136,7 @@ footer {
     <div class="card">
         <h2>🎮 Games</h2>
         <p>Manage your website games.</p>
-        <button onclick="alert('Game management is coming next!')">
+        <button onclick="alert('Game management coming soon!')">
             Manage Games
         </button>
     </div>
@@ -130,7 +144,7 @@ footer {
     <div class="card">
         <h2>➕ Add Game</h2>
         <p>Add new games to AllTypeZone.</p>
-        <button onclick="alert('Add Game feature is coming next!')">
+        <button onclick="alert('Add Game coming soon!')">
             Add Game
         </button>
     </div>
@@ -138,7 +152,7 @@ footer {
     <div class="card">
         <h2>👥 Users</h2>
         <p>View registered website users.</p>
-        <button onclick="alert('User management is coming next!')">
+        <button onclick="alert('User management coming soon!')">
             View Users
         </button>
     </div>
@@ -146,7 +160,7 @@ footer {
     <div class="card">
         <h2>⚙️ Settings</h2>
         <p>Website settings and management.</p>
-        <button onclick="alert('Settings are coming next!')">
+        <button onclick="alert('Settings coming soon!')">
             Settings
         </button>
     </div>
@@ -171,37 +185,56 @@ const client = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-async function checkAdmin() {
-    const status = document.getElementById("status");
-    const dashboard = document.getElementById("dashboard");
+const statusBox = document.getElementById("status");
+const dashboard = document.getElementById("dashboard");
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
 
+async function signOut() {
+    await client.auth.signOut();
+    window.location.href = "/";
+}
+
+logoutBtn.addEventListener("click", signOut);
+
+document.getElementById("dashboardLogoutBtn")
+    .addEventListener("click", signOut);
+
+loginBtn.addEventListener("click", async () => {
+    const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            redirectTo: window.location.origin + "/admin.html"
+        }
+    });
+
+    if (error) {
+        statusBox.textContent = error.message;
+    }
+});
+
+async function checkAdmin() {
     const { data, error } = await client.auth.getSession();
 
     if (error || !data.session) {
-        status.textContent = "Please sign in first.";
+        statusBox.innerHTML = "You are not signed in.";
+        loginBtn.style.display = "inline-block";
         return;
     }
+
+    logoutBtn.style.display = "inline-block";
 
     const user = data.session.user;
 
-    // Only server-assigned app_metadata can grant admin access.
     if (user.app_metadata?.role !== "admin") {
-        status.textContent =
-            "Access denied. You are not an administrator.";
+        statusBox.innerHTML =
+            "Access denied! You are not an administrator.";
         return;
     }
 
-    status.style.display = "none";
+    statusBox.style.display = "none";
     dashboard.style.display = "block";
 }
-
-document.getElementById("logoutBtn").addEventListener(
-    "click",
-    async () => {
-        await client.auth.signOut();
-        window.location.href = "/";
-    }
-);
 
 checkAdmin();
 </script>
