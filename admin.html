@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllTypeZone Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090812;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 30px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+h1 {
+    color: #a855f7;
+}
+
+button {
+    background: #9333ea;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #7e22ce;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-top: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.card {
+    background: #171326;
+    border: 1px solid #39245a;
+    padding: 25px;
+    border-radius: 14px;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #aaa;
+}
+
+.card button {
+    margin-top: 20px;
+}
+
+#status {
+    text-align: center;
+    margin-top: 100px;
+    color: #c084fc;
+}
+
+#dashboard {
+    display: none;
+}
+
+footer {
+    margin-top: 60px;
+    color: #777;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="status">Checking your admin access...</div>
+
+<div id="dashboard">
+
+<header>
+    <div>
+        <h1>AllTypeZone Admin</h1>
+        <p class="subtitle">Website Management Dashboard</p>
+    </div>
+
+    <button id="logoutBtn">Logout</button>
+</header>
+
+<h2>Welcome to your dashboard! 👑</h2>
+<p class="subtitle">Manage your AllTypeZone website from here.</p>
+
+<div class="grid">
+
+    <div class="card">
+        <h2>🎮 Games</h2>
+        <p>Manage your website games.</p>
+        <button onclick="alert('Game management is coming next!')">
+            Manage Games
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>➕ Add Game</h2>
+        <p>Add new games to AllTypeZone.</p>
+        <button onclick="alert('Add Game feature is coming next!')">
+            Add Game
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>👥 Users</h2>
+        <p>View registered website users.</p>
+        <button onclick="alert('User management is coming next!')">
+            View Users
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>⚙️ Settings</h2>
+        <p>Website settings and management.</p>
+        <button onclick="alert('Settings are coming next!')">
+            Settings
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    AllTypeZone Admin Panel • Created by DIEDISOP
+</footer>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+    "https://mvkwlupdpwhqeqgnlcgi.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_44paDR3toWpP1B2TTyfbHA_uHwdaj40";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function checkAdmin() {
+    const status = document.getElementById("status");
+    const dashboard = document.getElementById("dashboard");
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error || !data.session) {
+        status.textContent = "Please sign in first.";
+        return;
+    }
+
+    const user = data.session.user;
+
+    // Only server-assigned app_metadata can grant admin access.
+    if (user.app_metadata?.role !== "admin") {
+        status.textContent =
+            "Access denied. You are not an administrator.";
+        return;
+    }
+
+    status.style.display = "none";
+    dashboard.style.display = "block";
+}
+
+document.getElementById("logoutBtn").addEventListener(
+    "click",
+    async () => {
+        await client.auth.signOut();
+        window.location.href = "/";
+    }
+);
+
+checkAdmin();
+</script>
+
+</body>
+</html>
